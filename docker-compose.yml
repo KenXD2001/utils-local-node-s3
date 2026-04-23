@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  s3-local:
+    build: .
+    container_name: weshine-s3-local
+    ports:
+      - "4569:4569"
+    volumes:
+      - ./storage:/app/storage
+      - ./server.js:/app/server.js
+      - ./package.json:/app/package.json
+    environment:
+      - NODE_ENV=development
+      - PORT=4569
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4569/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  s3-storage:
+    driver: local
